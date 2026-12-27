@@ -95,7 +95,9 @@ export type IpcEvent =
   | IpcConfigChanged
   | IpcUserAction
   | IpcWriteToFile
-  | IpcReparseLog;
+  | IpcReparseLog
+  | IpcEvaluateFlip
+  | IpcFlipEvaluated;
 
 export type IpcEventPayload<
   Name extends IpcEvent["name"],
@@ -243,6 +245,74 @@ type IpcWriteToFile = Event<
       close: boolean;
     }
 >;
+
+type IpcEvaluateFlip = Event<
+  "CLIENT->MAIN::evaluate-flip",
+  {
+    requestId: string;
+    itemSnapshot: FlipItemSnapshot;
+  }
+>;
+
+type IpcFlipEvaluated = Event<
+  "MAIN->CLIENT::flip-evaluated",
+  {
+    requestId: string;
+    result: FlipEvaluation;
+  }
+>;
+
+export interface FlipEvaluation {
+  /** `false` when no evaluator ran, so `worth` carries no judgement. */
+  evaluated: boolean;
+  worth: boolean;
+  options: FlipOption[];
+  /** The best affixes it already has, as `Stat.ref`. */
+  keep: string[];
+}
+
+/** One craft to try, with the affixes that would make it a success. */
+export interface FlipOption {
+  steps: string[];
+  hits: FlipHit[];
+  /** Estimated chance from 0 to 1 to get one of `hits`, `null` for a reveal. */
+  chance: number | null;
+  /** What the other revealed affixes can be when an omen picks only one. */
+  bonus?: { hits: FlipHit[]; chance: number };
+}
+
+export interface FlipHit {
+  /** `Stat.ref` */
+  ref: string;
+  min: number | null;
+  /** Only the Well of Souls can add it. */
+  desecrated: boolean;
+}
+
+export interface FlipModSnapshot {
+  type: string;
+  generation: string | null;
+  tier: number | null;
+  /** `ref` is a `Stat.ref`. */
+  stats: Array<{ ref: string }>;
+}
+
+export interface FlipItemSnapshot {
+  category: string | null;
+  rarity: string | null;
+  itemLevel: number | null;
+  corrupted: boolean;
+  mirrored: boolean;
+  sanctified: boolean;
+  unmodifiable: boolean;
+  unidentified: boolean;
+  /** Slots free at the current rarity, so always 0 on Normal items. */
+  openPrefixes: number;
+  openSuffixes: number;
+  /** Which defences the base has: "str", "dex", "int" or a pair, "str_dex". */
+  defences: string;
+  mods: FlipModSnapshot[];
+}
 
 export type ClientLogEvent =
   | GeneralLogEvent

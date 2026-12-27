@@ -157,6 +157,20 @@
     <ui-checkbox class="mb-4" v-model="alwaysShowTier">{{
       t(":always_show_tier")
     }}</ui-checkbox>
+    <div class="mb-4">
+      <div class="mb-1 flex-1">{{ t(":flip_advisor") }}</div>
+      <div class="mb-1 flex">
+        <ui-radio v-model="flipAdvisor" value="off" class="mr-4">{{
+          t(":flip_off")
+        }}</ui-radio>
+        <ui-radio v-model="flipAdvisor" value="manual" class="mr-4">{{
+          t(":flip_manual")
+        }}</ui-radio>
+        <ui-radio v-model="flipAdvisor" value="auto">{{
+          t(":flip_auto")
+        }}</ui-radio>
+      </div>
+    </div>
 
     <div class="mb-4 rounded border-2 border-gray-700">
       <div class="bg-gray-700 p-2">{{ t(":default_settings") }}</div>
@@ -445,6 +459,14 @@ export default defineComponent({
         () => configWidget.value,
         "showItemCheck",
       ),
+      flipAdvisor: computed<NonNullable<PriceCheckWidget["flipAdvisor"]>>({
+        get() {
+          return configWidget.value.flipAdvisor ?? "auto";
+        },
+        set(value) {
+          configWidget.value.flipAdvisor = value;
+        },
+      }),
     };
   },
 });

@@ -208,6 +208,7 @@ export default defineComponent({
         listingType: "securable",
         savedAugments: {},
         showItemCheck: true,
+        flipAdvisor: "auto",
       };
     },
   } satisfies WidgetSpec,

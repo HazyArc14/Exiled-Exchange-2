@@ -16,6 +16,7 @@ import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
 import { installExtension, VUEJS_DEVTOOLS } from "electron-devtools-installer";
 import { FileWriter } from "./host-files/FileWriter";
+import { FlipEvaluator } from "./flip-advisor/FlipEvaluator";
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();
@@ -72,6 +73,8 @@ let tray: AppTray;
     const _httpProxy = new HttpProxy(server, logger);
     const fileWriter = new FileWriter(eventPipe, logger);
     const gameLogWatcher = new GameLogWatcher(eventPipe, logger, fileWriter);
+    // eslint-disable-next-line no-new
+    new FlipEvaluator(eventPipe);
 
     if (process.env.VITE_DEV_SERVER_URL) {
       try {

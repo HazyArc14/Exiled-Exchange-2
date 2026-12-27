@@ -62,6 +62,8 @@ export interface PriceCheckWidget extends Widget {
     [key: string]: Array<string | null>;
   };
   showItemCheck: boolean;
+  /** Missing in configs saved before this setting existed: means "auto". */
+  flipAdvisor?: "off" | "manual" | "auto";
 }
 
 export interface StopwatchWidget extends Widget {
